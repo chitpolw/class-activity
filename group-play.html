@@ -13,30 +13,31 @@
     
     .field { margin-bottom: 14px; }
     label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 5px; font-weight: bold; }
-    input, select {
+    input[type="text"], select {
       width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569;
       background: #0f172a; color: white; font-size: 16px;
     }
-    button {
-      width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 17px; font-weight: bold;
-      cursor: pointer; margin-top: 8px; transition: 0.2s;
+    button, .btn-cam-label {
+      display: block; width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 17px; font-weight: bold;
+      cursor: pointer; margin-top: 10px; transition: 0.2s; text-align: center; text-decoration: none;
     }
     .btn-submit { background: #22c55e; color: #000; }
-    .btn-cam { background: #facc15; color: #000; font-size: 18px; }
+    .btn-cam-label { background: #facc15; color: #000; font-size: 19px; box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4); }
+    .btn-cam-label:active { transform: scale(0.97); }
+    .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; font-size: 14px; padding: 10px; }
 
-    #group-view { display: none; text-align: center; }
-    .group-badge { font-size: 42px; font-weight: bold; margin: 10px 0; }
-    .pose-box { background: rgba(0,0,0,0.35); padding: 12px; border-radius: 12px; font-size: 16px; font-weight: bold; color: #fde047; margin: 12px 0; }
-    #preview-img { width: 100%; border-radius: 10px; margin-top: 10px; display: none; }
+    #waiting-view, #group-view { display: none; text-align: center; }
+    .group-badge { font-size: 44px; font-weight: bold; margin: 8px 0; }
+    .pose-box { background: rgba(0,0,0,0.35); padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; color: #fde047; margin: 12px 0; }
+    #preview-img { width: 100%; border-radius: 10px; margin-top: 12px; display: none; border: 2px solid #fff; }
   </style>
 </head>
 <body>
 
-  <!-- Step 1: Registration / Check-in -->
+  <!-- Step 1: Registration Form -->
   <div class="card" id="reg-view">
     <h1>🌪️ ลงทะเบียนเข้ากลุ่ม</h1>
 
-    <!-- Preset Roster Selector (แสดงอัตโนมัติถ้าวิทยากรวางรายชื่อจาก Excel ไว้) -->
     <div id="preset-section" style="display:none; background:rgba(56,189,248,0.1); padding:12px; border-radius:12px; margin-bottom:14px; border:1px solid #38bdf8;">
       <label style="color:#38bdf8;">ค้นหาชื่อของคุณจากรายชื่อผู้เข้าอบรม:</label>
       <input type="text" id="roster-search" placeholder="พิมพ์ชื่อเพื่อค้นหา..." oninput="filterRoster()" style="margin-bottom:8px;">
@@ -64,36 +65,48 @@
     <button class="btn-submit" onclick="submitNewUser()">🚀 เข้าร่วมพายุหมุนชื่อ!</button>
   </div>
 
-  <!-- Step 2: Assigned Group & Photo Mission -->
+  <!-- Step 1.5: Waiting in Tornado -->
+  <div class="card" id="waiting-view">
+    <div style="font-size:64px; margin-bottom:10px;">🌪️</div>
+    <h2>ชื่อของคุณลอยอยู่ในพายุแล้ว!</h2>
+    <p id="wait-name" style="color:#facc15; font-size:22px; font-weight:bold; margin:10px 0;"></p>
+    <p style="color:#94a3b8; font-size:14px; margin-bottom:16px;">มองที่หน้าจอใหญ่ รอวิทยากรกดหมุนพายุแบ่งกลุ่ม...</p>
+    <button class="btn-secondary" onclick="location.reload()">🔄 รีเฟรชหน้าจอ (หากหน้าจอใหญ่แบ่งกลุ่มแล้ว)</button>
+  </div>
+
+  <!-- Step 2: Assigned Group & Camera Mission -->
   <div class="card" id="group-view">
     <div style="font-size:15px; opacity:0.9;">คุณได้อยู่...</div>
     <div class="group-badge" id="my-group-num">กลุ่มที่ ?</div>
-    <div id="my-name-show" style="font-size:15px; margin-bottom:10px;"></div>
+    <div id="my-name-show" style="font-size:16px; font-weight:bold; margin-bottom:8px;"></div>
 
     <div class="pose-box">
       📸 โจทย์ถ่ายรูปกลุ่ม:<br>
-      <span id="my-pose-text" style="color:white; font-size:18px;">รวมตัวให้ครบแล้วถ่ายรูป!</span>
+      <span id="my-pose-text" style="color:white; font-size:18px; display:block; margin-top:4px;">รวมตัวให้ครบแล้วถ่ายรูป!</span>
     </div>
 
-    <p style="font-size:13px; margin-bottom:10px;">รีบรวมสมาชิกให้ครบแล้วส่งรูปเข้าชิง 3 อันดับแรก!</p>
+    <p style="font-size:13px; margin-bottom:8px;">รีบรวมสมาชิกให้ครบแล้วกดปุ่มด้านล่างเพื่อถ่ายรูปส่ง!</p>
     
-    <!-- Hidden File Input triggering Native Camera -->
-    <input type="file" id="cam-input" accept="image/*" capture="environment" style="display:none;" onchange="handlePhoto(event)">
-    <button class="btn-cam" onclick="document.getElementById('cam-input').click()">📷 ถ่ายรูปกลุ่มส่งทันที!</button>
+    <!-- Native Label Trigger (Works 100% on iOS Safari, Chrome, and LINE) -->
+    <label for="cam-input" class="btn-cam-label">📷 ถ่ายรูป / เลือกรูปกลุ่มส่งทันที!</label>
+    <input type="file" id="cam-input" accept="image/*" style="display:none;" onchange="handlePhoto(event)">
     
-    <div id="upload-status" style="margin-top:10px; font-size:14px; font-weight:bold;"></div>
+    <div id="upload-status" style="margin-top:12px; font-size:14px; font-weight:bold; color:#fde047;"></div>
     <img id="preview-img" alt="Preview">
+
+    <button class="btn-secondary" style="margin-top:18px;" onclick="resetMySession()">↩️ ลงทะเบียนใหม่ (สำหรับรอบถัดไป)</button>
   </div>
 
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { ref, set, onValue, update, onDisconnect } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+    import { ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
     let myId = localStorage.getItem('gm_pid') || ('u_' + Math.random().toString(36).substr(2, 9));
     localStorage.setItem('gm_pid', myId);
 
     let allF2Options = [];
     let presetList = [];
+    let allGroups = {};
     let myGroupNum = null;
     let myDisplayName = "";
 
@@ -115,12 +128,24 @@
       }
     });
 
-    // Listen to participants (for Preset Roster & My Group Assignment)
+    // Listen to groups directly as backup
+    onValue(ref(db, 'group_maker/groups'), snap => {
+      allGroups = snap.val() || {};
+      checkMyAssignment();
+    });
+
+    // Listen to participants
+    let latestParticipants = {};
     onValue(ref(db, 'group_maker/participants'), snap => {
-      const data = snap.val() || {};
+      latestParticipants = snap.val() || {};
       
-      // Check unclaimed presets
-      presetList = Object.entries(data).filter(([k, v]) => k.startsWith('preset_') && !v.claimed);
+      // If host clicked "ล้างข้อมูล", reset local state automatically!
+      if (Object.keys(latestParticipants).length === 0 && (myGroupNum || document.getElementById('waiting-view').style.display === 'block')) {
+        myGroupNum = null;
+        showView('reg-view');
+      }
+
+      presetList = Object.entries(latestParticipants).filter(([k, v]) => k.startsWith('preset_') && !v.claimed);
       if (presetList.length > 0 && !myGroupNum) {
         document.getElementById('preset-section').style.display = 'block';
         renderRoster(presetList);
@@ -128,30 +153,48 @@
         document.getElementById('preset-section').style.display = 'none';
       }
 
-      // Check if I am registered and assigned a group
-      const me = data[myId];
-      if (me) {
-        myDisplayName = me.f1;
-        if (me.group) {
-          myGroupNum = me.group;
-          document.getElementById('reg-view').style.display = 'none';
-          document.getElementById('group-view').style.display = 'block';
-          document.body.style.background = me.groupColor || '#1e293b';
-          document.getElementById('my-group-num').innerText = `กลุ่มที่ ${me.group}`;
-          document.getElementById('my-name-show').innerText = `${me.f1} (${me.f2})`;
-          document.getElementById('my-pose-text').innerText = me.groupPose || '';
-        } else {
-          document.getElementById('reg-view').innerHTML = `
-            <div style="text-align:center; padding:20px;">
-              <div style="font-size:60px; margin-bottom:10px;">🌪️</div>
-              <h2>ชื่อของคุณลอยอยู่ในพายุแล้ว!</h2>
-              <p style="color:#facc15; font-size:20px; font-weight:bold; margin:10px 0;">${me.f1}</p>
-              <p style="color:#94a3b8; font-size:14px;">มองที่หน้าจอใหญ่ รอวิทยากรกดหมุนพายุแบ่งกลุ่ม...</p>
-            </div>
-          `;
-        }
-      }
+      checkMyAssignment();
     });
+
+    function showView(viewId) {
+      ['reg-view', 'waiting-view', 'group-view'].forEach(id => {
+        document.getElementById(id).style.display = (id === viewId) ? 'block' : 'none';
+      });
+    }
+
+    function checkMyAssignment() {
+      const me = latestParticipants[myId];
+      if (!me) return;
+
+      myDisplayName = me.f1;
+
+      // Find group either from participant record OR by scanning allGroups
+      let assignedNum = me.group;
+      let assignedColor = me.groupColor;
+      let assignedPose = me.groupPose;
+
+      if (!assignedNum && Object.keys(allGroups).length > 0) {
+        Object.values(allGroups).forEach(grp => {
+          if (grp.members && grp.members.some(m => m.pid === myId)) {
+            assignedNum = grp.id;
+            assignedColor = grp.color;
+            assignedPose = grp.pose;
+          }
+        });
+      }
+
+      if (assignedNum) {
+        myGroupNum = assignedNum;
+        showView('group-view');
+        document.body.style.background = assignedColor || '#1e293b';
+        document.getElementById('my-group-num').innerText = `กลุ่มที่ ${assignedNum}`;
+        document.getElementById('my-name-show').innerText = `${me.f1} (${me.f2})`;
+        document.getElementById('my-pose-text').innerText = assignedPose || 'รวมตัวให้ครบแล้วถ่ายรูป!';
+      } else {
+        showView('waiting-view');
+        document.getElementById('wait-name').innerText = `${me.f1} (${me.f2})`;
+      }
+    }
 
     function renderF2Options(list) {
       document.getElementById('sel-f2').innerHTML = list.map(o => `<option value="${o}">${o}</option>`).join('');
@@ -186,7 +229,15 @@
       set(ref(db, `group_maker/participants/${myId}`), { f1, f2, f3, claimed: true });
     };
 
-    // Compress Image to ~80KB before uploading to Firebase
+    window.resetMySession = () => {
+      myId = 'u_' + Math.random().toString(36).substr(2, 9);
+      localStorage.setItem('gm_pid', myId);
+      myGroupNum = null;
+      document.body.style.background = '#0f172a';
+      showView('reg-view');
+    };
+
+    // Compress & Upload Photo
     window.handlePhoto = (event) => {
       const file = event.target.files[0];
       if (!file || !myGroupNum) return;
@@ -215,6 +266,8 @@
             approved: false
           }).then(() => {
             document.getElementById('upload-status').innerText = "✅ ส่งรูปขึ้นจอใหญ่เรียบร้อย! รอวิทยากรอนุมัติอันดับ";
+          }).catch(err => {
+            document.getElementById('upload-status').innerText = "❌ ส่งไม่สำเร็จ: " + err.message;
           });
         };
         img.src = e.target.result;
