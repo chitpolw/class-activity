@@ -9,63 +9,74 @@
 
     #top-bar {
       background: #1e293b; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 2px solid #334155; z-index: 20; gap: 10px; flex-wrap: wrap;
+      border-bottom: 2px solid #334155; z-index: 20; gap: 8px; flex-wrap: wrap;
     }
-    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     button {
-      padding: 8px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.2s;
+      padding: 8px 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.2s;
     }
     button:hover { transform: scale(1.04); }
-    .btn-setup { background: #3b82f6; color: white; }
-    .btn-spin  { background: #f59e0b; color: #000; font-size: 15px; padding: 8px 18px; }
-    .btn-exp   { background: #10b981; color: white; }
-    .btn-reset { background: #ef4444; color: white; }
-    .btn-home  { background: #475569; color: white; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+    .btn-setup   { background: #3b82f6; color: white; }
+    .btn-spin    { background: #f59e0b; color: #000; font-size: 14px; padding: 8px 16px; }
+    .btn-collage { background: #8b5cf6; color: white; }
+    .btn-exp     { background: #10b981; color: white; }
+    .btn-reset   { background: #ef4444; color: white; }
+    .btn-home    { background: #475569; color: white; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; }
 
     #main-view { flex: 1; position: relative; overflow-y: auto; padding: 20px; }
 
     /* Phase 1: Setup Panel */
     #setup-panel {
-      max-width: 950px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 16px;
-      border: 1px solid #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+      max-width: 1080px; margin: 0 auto; background: #1e293b; padding: 22px; border-radius: 16px;
+      border: 1px solid #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
     }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     label { font-size: 13px; color: #94a3b8; font-weight: bold; }
     input[type="text"], input[type="number"], select, textarea {
-      background: #0f172a; border: 1px solid #475569; color: white; padding: 10px; border-radius: 8px; font-size: 14px;
+      background: #0f172a; border: 1px solid #475569; color: white; padding: 9px 11px; border-radius: 8px; font-size: 14px;
     }
-    textarea { height: 95px; resize: vertical; }
+    textarea { height: 80px; resize: vertical; }
     .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; }
     .preset-btns button { background: #334155; color: #38bdf8; padding: 5px 10px; font-size: 12px; }
 
+    .settings-box {
+      background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 12px;
+    }
+
     /* Phase 2: Tornado Canvas */
     #tornado-stage { display: none; width: 100%; height: 100%; position: relative; }
-    canvas { width: 100%; height: 100%; display: block; }
+    canvas#tornado-canvas { width: 100%; height: 100%; display: block; }
     #live-counter {
       position: absolute; top: 15px; left: 20px; background: rgba(30, 41, 59, 0.9);
       padding: 12px 20px; border-radius: 12px; border: 2px solid #f59e0b; font-size: 20px; font-weight: bold;
     }
 
     /* Phase 3: Grouped Cards & Photo Contest */
-    #groups-stage { display: none; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; padding-bottom: 80px; }
+    #groups-stage { display: none; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; padding-bottom: 80px; }
     .group-card {
       background: #1e293b; border-radius: 16px; overflow: hidden; border: 3px solid #475569;
       display: flex; flex-direction: column;
     }
-    .group-header { padding: 12px 16px; font-size: 20px; font-weight: bold; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .group-header { padding: 12px 16px; font-size: 19px; font-weight: bold; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .group-nickname { font-size: 14px; background: rgba(0,0,0,0.35); padding: 3px 10px; border-radius: 12px; color: #fde047; }
+    .team-total-bar {
+      background: #0f172a; padding: 7px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #334155; font-size: 14px; font-weight: bold; color: #38bdf8;
+    }
     .pose-mission { background: rgba(0,0,0,0.35); padding: 8px 14px; font-size: 14px; color: #fde047; font-weight: bold; }
     .member-list { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 6px; }
     .member-chip { background: #0f172a; padding: 4px 10px; border-radius: 20px; font-size: 13px; border: 1px solid #334155; }
+    .score-pill { color: #facc15; font-weight: bold; margin-left: 4px; }
     
     .photo-slot {
-      margin: 10px 16px 16px; background: #0f172a; border: 2px dashed #475569; border-radius: 12px;
-      min-height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      margin: 8px 16px 16px; background: #0f172a; border: 2px dashed #475569; border-radius: 12px;
+      min-height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: center;
       padding: 10px; text-align: center; position: relative;
     }
     .photo-slot img { width: 100%; height: auto; display: block; border-radius: 8px; }
     .rank-badge {
       position: absolute; top: 14px; left: 14px; background: #facc15; color: #000;
-      padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
     }
 
     /* QR Overlay */
@@ -87,8 +98,9 @@
     <div class="controls">
       <button class="btn-setup" onclick="showSetup()">⚙️ ตั้งค่าโจทย์</button>
       <button class="btn-spin" onclick="triggerTornadoSpin()">🌪️ หมุนพายุแบ่งกลุ่ม!</button>
+      <button class="btn-collage" onclick="downloadCollage()">🖼️ โหลดภาพ Collage</button>
       <button class="btn-exp" onclick="exportCSV()">📥 Export Excel (CSV)</button>
-      <button class="btn-reset" onclick="resetAll()">ล้างข้อมูล</button>
+      <button class="btn-reset" onclick="resetAll()">ล้างข้อมูลทั้งหมด</button>
     </div>
   </div>
 
@@ -96,7 +108,7 @@
     <!-- 1. SETUP PANEL -->
     <div id="setup-panel">
       <div>
-        <h3 style="color:#38bdf8; margin-bottom:12px;">1. กำหนดหัวข้อฟอร์มบนมือถือ</h3>
+        <h3 style="color:#38bdf8; margin-bottom:10px;">1. กำหนดหัวข้อฟอร์มบนมือถือ</h3>
         <div class="form-group">
           <label>ชื่อหัวข้อ Field 1 (ช่องพิมพ์ข้อความ):</label>
           <input type="text" id="f1-label" value="ชื่อเล่น + สาขา">
@@ -122,7 +134,7 @@
       </div>
 
       <div>
-        <h3 style="color:#facc15; margin-bottom:12px;">2. กติกาการแบ่งกลุ่ม & รายชื่อล่วงหน้า</h3>
+        <h3 style="color:#facc15; margin-bottom:10px;">2. กติกาแบ่งกลุ่ม คะแนนสะสม & รูปภาพ</h3>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
           <div class="form-group">
             <label>จำนวนกลุ่มที่ต้องการ:</label>
@@ -138,12 +150,46 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label>นำเข้ารายชื่อล่วงหน้าจาก Excel (Optional - คอลัมน์: ชื่อ | แผนก | หมายเหตุ):</label>
-          <textarea id="preset-roster" placeholder="ก๊อปปี้ 2-3 คอลัมน์จาก Excel มาวางที่นี่ได้เลย (ถ้าไม่มี ให้ผู้เข้าอบรมพิมพ์เองผ่าน QR Code)"></textarea>
+        <div class="settings-box">
+          <div class="form-group">
+            <label style="color:#38bdf8;">👁️ สัญลักษณ์แสดงกลุ่มบนจอมือถือ (รองรับผู้มีภาวะตาบอดสี):</label>
+            <select id="group-visual-mode">
+              <option value="BOTH">🎨 + 🐾 ทั้งสีพื้นหลัง และ สัญลักษณ์ Emoji (แนะนำ)</option>
+              <option value="EMOJI">🐾 สัญลักษณ์ Emoji อย่างเดียว (พื้นหลังสีเข้ม)</option>
+              <option value="COLOR">🎨 สีพื้นหลังประจำกลุ่มอย่างเดียว</option>
+            </select>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="color:#fde047;">📸 ภารกิจถ่ายรูปกลุ่ม:</label>
+              <select id="photo-mode" onchange="togglePoseSelect()">
+                <option value="ON">📸 เปิดถ่ายรูปแข่งความเร็ว</option>
+                <option value="OFF">🚫 ปิด (แบ่งกลุ่มอย่างเดียว)</option>
+              </select>
+            </div>
+            <div class="form-group" id="pose-mode-wrap" style="margin-bottom:0;">
+              <label style="color:#fde047;">😜 โจทย์ท่าถ่ายรูป:</label>
+              <select id="pose-mode">
+                <option value="RANDOM_FACE">✌️ สุ่มสีหน้า & ท่ามือ</option>
+                <option value="TEACHER">🎤 ทำท่าตามโจทย์ที่ครูบอก</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label style="color:#4ade80;">⭐ คะแนนรายบุคคลตามอันดับ (คั่นด้วยลูกน้ำ — เช่น 5 อันดับแรก):</label>
+            <input type="text" id="rank-points-input" value="100, 80, 60, 40, 20" placeholder="เช่น 100, 80, 60, 40, 20">
+            <small style="color:#94a3b8; font-size:11px;">*ทุกคนในกลุ่มที่ได้อันดับ จะได้รับคะแนนนี้ติดตัวเป็นคะแนนสะสมรายคน</small>
+          </div>
         </div>
 
-        <button class="btn-start" style="width:100%; background:#22c55e; color:#000; padding:14px; font-size:16px;" onclick="saveAndOpenLobby()">
+        <div class="form-group">
+          <label>นำเข้ารายชื่อล่วงหน้าจาก Excel (Optional - คอลัมน์: ชื่อ | แผนก | หมายเหตุ):</label>
+          <textarea id="preset-roster" style="height:58px;" placeholder="ก๊อปปี้ 2-3 คอลัมน์จาก Excel มาวางที่นี่ได้เลย"></textarea>
+        </div>
+
+        <button class="btn-start" style="width:100%; background:#22c55e; color:#000; padding:12px; font-size:16px;" onclick="saveAndOpenLobby()">
           ✅ บันทึกการตั้งค่า & เปิดจอพายุรับลงทะเบียน
         </button>
       </div>
@@ -161,7 +207,7 @@
 
   <div id="qr-box" onclick="this.classList.toggle('minimized')">
     <img id="qr-img" src="" alt="QR Code">
-    <p style="font-size:11px; font-weight:bold;">สแกนรายงานตัว / ส่งรูปกลุ่ม</p>
+    <p style="font-size:11px; font-weight:bold;">สแกนรายงานตัว / เข้ากลุ่ม</p>
   </div>
 
   <script type="module">
@@ -171,14 +217,30 @@
     const playUrl = window.location.href.replace('group.html', '').replace(/\/$/, '') + '/group-play.html';
     document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(playUrl)}`;
 
-    const GROUP_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#6366f1'];
-    const POSE_MISSIONS = [
-      "🫶 ท่าหัวใจดวงใหญ่ร่วมกันทั้งกลุ่ม!",
-      "🦸‍♂️ ท่าซูเปอร์ฮีโร่รวมพลังพิทักษ์โลก!",
-      "😱 ท่าตกใจสุดขีดเหมือนเห็นผี!",
-      "📏 เรียงลำดับความสูงจากเตี้ยไปสูง!",
-      "😎 ท่าถ่ายปกอัลบั้มบอยแบนด์/เกิร์ลกรุ๊ป!",
-      "🦁 ท่าคำรามเหมือนสิงโตเจ้าป่า!"
+    const GROUP_THEMES = [
+      { color: '#dc2626', emoji: '🦁', name: 'สิงโต' },
+      { color: '#2563eb', emoji: '🐬', name: 'โลมา' },
+      { color: '#059669', emoji: '🐢', name: 'เต่าทอง' },
+      { color: '#d97706', emoji: '🦊', name: 'จิ้งจอก' },
+      { color: '#7c3aed', emoji: '🦄', name: 'ยูนิคอร์น' },
+      { color: '#db2777', emoji: '🦩', name: 'ฟลามิงโก' },
+      { color: '#0891b2', emoji: '🐙', name: 'หมึกยักษ์' },
+      { color: '#ea580c', emoji: '🐯', name: 'เสือโคร่ง' },
+      { color: '#4d7c0f', emoji: '🐸', name: 'กบอ๊บๆ' },
+      { color: '#4f46e5', emoji: '🐧', name: 'เพนกวิน' },
+      { color: '#be123c', emoji: '🦀', name: 'ปูทะเล' },
+      { color: '#0f766e', emoji: '🦖', name: 'ไดโนเสาร์' }
+    ];
+
+    const FACE_HAND_POSES = [
+      "😛 ทำหน้าแลบลิ้นทะเล้นสุดขีด!",
+      "😉 หลับตาข้างเดียว (ส่งวิ้งค์) พร้อมกัน!",
+      "😘 ทำปากจู๋ส่งจูบให้กล้อง!",
+      "✌️ ชูสองนิ้วสู้ตายพร้อมยิ้มกว้าง!",
+      "🫰 ทำท่ามินิฮาร์ตส่งรักให้วิทยากร!",
+      "👌 ทำมือโอเค (OK) ข้างแก้ม!",
+      "😗 ทำปากจู๋แก้มป่องเหมือนปลาปักเป้า!",
+      "🐱 กำมือสองข้างทำท่าแมวกวัก!"
     ];
 
     const PROVINCES_77 = "กรุงเทพมหานคร, กระบี่, กาญจนบุรี, กาฬสินธุ์, กำแพงเพชร, ขอนแก่น, จันทบุรี, ฉะเชิงเทรา, ชลบุรี, ชัยนาท, ชัยภูมิ, ชุมพร, เชียงราย, เชียงใหม่, ตรัง, ตราด, ตาก, นครนายก, นครปฐม, นครพนม, นครราชสีมา, นครศรีธรรมราช, นครสวรรค์, นนทบุรี, นราธิวาส, น่าน, บึงกาฬ, บุรีรัมย์, ปทุมธานี, ประจวบคีรีขันธ์, ปราจีนบุรี, ปัตตานี, พระนครศรีอยุธยา, พะเยา, พังงา, พัทลุง, พิจิตร, พิษณุโลก, เพชรบุรี, เพชรบูรณ์, แพร่, ภูเก็ต, มหาสารคาม, มุกดาหาร, แม่ฮ่องสอน, ยโสธร, ยะลา, ร้อยเอ็ด, ระนอง, ระยอง, ราชบุรี, ลพบุรี, ลำปาง, ลำพูน, เลย, ศรีสะเกษ, สกลนคร, สงขลา, สตูล, สมุทรปราการ, สมุทรสงคราม, สมุทรสาคร, สระแก้ว, สระบุรี, สิงห์บุรี, สุโขทัย, สุพรรณบุรี, สุราษฎร์ธานี, สุรินทร์, หนองคาย, หนองบัวลำภู, อ่างทอง, อำนาจเจริญ, อุดรธานี, อุตรดิตถ์, อุทัยธานี, อุบลราชธานี";
@@ -188,15 +250,28 @@
     window.loadSampleDepts = () => { document.getElementById('f2-options').value = "การตลาด, บัญชีและการเงิน, ทรัพยากรบุคคล (HR), ไอที, ฝ่ายขาย, ปฏิบัติการ"; };
     loadSampleDepts();
 
+    window.togglePoseSelect = () => {
+      const isPhotoOn = document.getElementById('photo-mode').value === 'ON';
+      document.getElementById('pose-mode-wrap').style.opacity = isPhotoOn ? '1' : '0.4';
+      document.getElementById('pose-mode').disabled = !isPhotoOn;
+    };
+
     let participants = {};
     let groupAssignments = {};
     let groupPhotos = {};
+    let currentConfig = { visualMode: 'BOTH', photoMode: 'ON', poseMode: 'RANDOM_FACE', rankPoints: [100, 80, 60, 40, 20] };
     let isSpinningFast = false;
 
-    // Listen to live participants & photos
+    onValue(ref(db, 'group_maker/config'), snap => {
+      if (snap.val()) currentConfig = snap.val();
+    });
+
     onValue(ref(db, 'group_maker/participants'), snap => {
       participants = snap.val() || {};
       document.getElementById('reg-count').innerText = Object.keys(participants).length;
+      if (Object.keys(groupAssignments).length > 0 && document.getElementById('groups-stage').style.display === 'grid') {
+        renderGroupCards();
+      }
     });
 
     onValue(ref(db, 'group_maker/groups'), snap => {
@@ -217,6 +292,14 @@
       return raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
     }
 
+    function parseRankPoints() {
+      const pts = document.getElementById('rank-points-input').value
+        .split(/[\s,]+/)
+        .map(n => parseInt(n, 10))
+        .filter(n => !isNaN(n) && n > 0);
+      return pts.length > 0 ? pts : [100, 80, 60, 40, 20];
+    }
+
     window.saveAndOpenLobby = () => {
       const config = {
         f1Label: document.getElementById('f1-label').value.trim() || "ชื่อเล่น",
@@ -224,10 +307,14 @@
         f2Options: parseList(document.getElementById('f2-options').value),
         f3Label: document.getElementById('f3-label').value.trim(),
         f3Options: parseList(document.getElementById('f3-options').value),
+        visualMode: document.getElementById('group-visual-mode').value,
+        photoMode: document.getElementById('photo-mode').value,
+        poseMode: document.getElementById('pose-mode').value,
+        rankPoints: parseRankPoints(),
         phase: 'REGISTER'
       };
+      currentConfig = config;
 
-      // Parse optional Excel roster
       const rosterLines = document.getElementById('preset-roster').value.split('\n').map(l => l.trim()).filter(Boolean);
       const rosterUpdates = {};
       rosterLines.forEach((line, idx) => {
@@ -237,6 +324,7 @@
             f1: cols[0].trim(),
             f2: (cols[1] || 'ทั่วไป').trim(),
             f3: (cols[2] || '').trim(),
+            individualScore: 0,
             claimed: false
           };
         }
@@ -290,29 +378,40 @@
           const x = cx + Math.cos(ang) * radius * 1.3;
           const y = cy + Math.sin(ang) * radius * 0.75;
 
-          tCtx.fillStyle = GROUP_COLORS[idx % GROUP_COLORS.length];
+          tCtx.fillStyle = GROUP_THEMES[idx % GROUP_THEMES.length].color;
           tCtx.beginPath();
-          tCtx.roundRect(x - 65, y - 16, 130, 32, 16);
+          tCtx.roundRect(x - 70, y - 16, 140, 32, 16);
           tCtx.fill();
 
           tCtx.fillStyle = '#fff';
-          tCtx.font = 'bold 14px sans-serif';
+          tCtx.font = 'bold 13px sans-serif';
           tCtx.textAlign = 'center';
           tCtx.textBaseline = 'middle';
-          tCtx.fillText(p.f1, x, y);
+          const ptsTag = (p.individualScore || 0) > 0 ? ` (${p.individualScore}⭐)` : '';
+          tCtx.fillText(p.f1 + ptsTag, x, y);
         });
       }
       requestAnimationFrame(drawTornado);
     }
     drawTornado();
 
-    // Smart Grouping Algorithm
+    // Smart Grouping Algorithm (Preserves Individual Scores across Rounds!)
     window.triggerTornadoSpin = () => {
       const entries = Object.entries(participants);
       if (entries.length < 2) {
         alert("ต้องมีผู้เข้าร่วมอย่างน้อย 2 คนก่อนครับ!");
         return;
       }
+
+      const visualMode = document.getElementById('group-visual-mode').value;
+      const photoMode = document.getElementById('photo-mode').value;
+      const poseMode = document.getElementById('pose-mode').value;
+      const rankPoints = parseRankPoints();
+
+      currentConfig.visualMode = visualMode;
+      currentConfig.photoMode = photoMode;
+      currentConfig.poseMode = poseMode;
+      currentConfig.rankPoints = rankPoints;
 
       document.getElementById('setup-panel').style.display = 'none';
       document.getElementById('groups-stage').style.display = 'none';
@@ -326,25 +425,27 @@
         const numGroups = Math.min(entries.length, parseInt(document.getElementById('num-groups').value) || 4);
         const rule = document.getElementById('group-rule').value;
 
-        // Shuffle initially
         let shuffled = entries.sort(() => Math.random() - 0.5);
-
-        // Sort by Field 2 + Field 3 before dealing
-        if (rule === 'MIX') {
-          // Dealing sorted items round-robin separates identical departments across different groups!
-          shuffled.sort((a, b) => (a[1].f2 + a[1].f3).localeCompare(b[1].f2 + b[1].f3));
-        } else if (rule === 'CLUSTER') {
-          // Chunking sorted items keeps identical departments together!
+        if (rule === 'MIX' || rule === 'CLUSTER') {
           shuffled.sort((a, b) => (a[1].f2 + a[1].f3).localeCompare(b[1].f2 + b[1].f3));
         }
 
+        const shuffledPoses = [...FACE_HAND_POSES].sort(() => Math.random() - 0.5);
+
         const groupsObj = {};
         for (let g = 1; g <= numGroups; g++) {
+          const theme = GROUP_THEMES[(g - 1) % GROUP_THEMES.length];
+          const assignedPose = (poseMode === 'TEACHER')
+            ? "🎤 ทำท่าตามโจทย์ที่วิทยากรบอก!"
+            : shuffledPoses[(g - 1) % shuffledPoses.length];
+
           groupsObj[`g_${g}`] = {
             id: g,
-            color: GROUP_COLORS[(g - 1) % GROUP_COLORS.length],
-            pose: POSE_MISSIONS[(g - 1) % POSE_MISSIONS.length],
-            members: []
+            color: theme.color,
+            emoji: theme.emoji,
+            emojiName: theme.name,
+            pose: assignedPose,
+            memberIds: []
           };
         }
 
@@ -358,15 +459,26 @@
             gNum = (idx % numGroups) + 1;
           }
 
-          groupsObj[`g_${gNum}`].members.push({ pid, ...pData });
+          const gInfo = groupsObj[`g_${gNum}`];
+          gInfo.memberIds.push(pid);
           participantUpdates[`${pid}/group`] = gNum;
-          participantUpdates[`${pid}/groupColor`] = groupsObj[`g_${gNum}`].color;
-          participantUpdates[`${pid}/groupPose`] = groupsObj[`g_${gNum}`].pose;
+          participantUpdates[`${pid}/groupColor`] = gInfo.color;
+          participantUpdates[`${pid}/groupEmoji`] = `${gInfo.emoji} ${gInfo.emojiName}`;
+          participantUpdates[`${pid}/groupPose`] = gInfo.pose;
         });
 
+        // Clear old photos for the new round while keeping individual scores intact!
+        remove(ref(db, 'group_maker/photos'));
         set(ref(db, 'group_maker/groups'), groupsObj);
         update(ref(db, 'group_maker/participants'), participantUpdates);
-        update(ref(db, 'group_maker/config'), { phase: 'GROUPED', groupedAt: Date.now() });
+        update(ref(db, 'group_maker/config'), {
+          visualMode,
+          photoMode,
+          poseMode,
+          rankPoints,
+          phase: 'GROUPED',
+          groupedAt: Date.now()
+        });
 
         document.getElementById('tornado-stage').style.display = 'none';
         document.getElementById('groups-stage').style.display = 'grid';
@@ -377,89 +489,284 @@
 
     function renderGroupCards() {
       const stage = document.getElementById('groups-stage');
-      // Determine top 3 approved photos sorted by timestamp
+      const isPhotoOn = currentConfig.photoMode !== 'OFF';
+      const vMode = currentConfig.visualMode || 'BOTH';
+      const rankPtsList = currentConfig.rankPoints || [100, 80, 60, 40, 20];
+
       const approvedSorted = Object.entries(groupPhotos)
         .filter(([_, ph]) => ph.approved)
         .sort((a, b) => a[1].ts - b[1].ts);
 
       const rankMap = {};
       approvedSorted.forEach(([gKey, _], idx) => {
-        if (idx < 3) rankMap[gKey] = idx + 1;
+        if (idx < rankPtsList.length) rankMap[gKey] = idx + 1;
       });
 
       stage.innerHTML = Object.entries(groupAssignments).map(([gKey, grp]) => {
         const photo = groupPhotos[gKey];
         const rank = rankMap[gKey];
-        const points = rank === 1 ? 100 : (rank === 2 ? 70 : (rank === 3 ? 50 : 0));
+        const ptsAwarded = rank ? rankPtsList[rank - 1] : 0;
 
-        let photoHTML = `<div style="color:#64748b; font-size:14px;">📸 รอตัวแทนกลุ่มส่งรูปถ่าย...</div>`;
-        if (photo && photo.img) {
-          photoHTML = `
-            ${rank ? `<div class="rank-badge">🏆 อันดับ ${rank} (+${points} แต้ม)</div>` : ''}
-            <img src="${photo.img}" alt="Group Photo">
-            <div style="font-size:12px; color:#94a3b8; margin-top:6px;">ส่งโดย: ${photo.by} (${new Date(photo.ts).toLocaleTimeString('th-TH')})</div>
-            <div style="display:flex; gap:6px; margin-top:6px;">
-              <button style="background:${photo.approved ? '#10b981' : '#334155'}; color:white; padding:4px 10px; font-size:12px;" onclick="approvePhoto('${gKey}', true)">
-                ${photo.approved ? '✅ อนุมัติแล้ว' : '☑️ กดรับรองรูป'}
-              </button>
-              <button style="background:#ef4444; color:white; padding:4px 10px; font-size:12px;" onclick="rejectPhoto('${gKey}')">❌ ให้ถ่ายใหม่</button>
-            </div>
+        // Calculate combined individual score of all members in this group
+        const membersData = (grp.memberIds || [])
+          .map(pid => ({ pid, ...participants[pid] }))
+          .filter(m => m.f1);
+        
+        const teamCumulativeScore = membersData.reduce((sum, m) => sum + (m.individualScore || 0), 0);
+
+        const headerBg = (vMode === 'EMOJI') ? '#334155' : grp.color;
+        const borderCol = (vMode === 'EMOJI') ? '#64748b' : grp.color;
+        const emojiTag = (vMode === 'COLOR') ? '' : `<span style="font-size:24px;">${grp.emoji}</span> `;
+        const customNameTag = (photo && photo.groupNickname) ? `<span class="group-nickname">"${photo.groupNickname}"</span>` : '';
+
+        let photoSectionHTML = '';
+        if (isPhotoOn) {
+          let innerPhoto = `<div style="color:#64748b; font-size:14px;">📸 รอตัวแทนกลุ่มส่งรูปถ่ายแนวนอน...</div>`;
+          if (photo && photo.img) {
+            innerPhoto = `
+              ${rank ? `<div class="rank-badge">🏆 อันดับ ${rank} (แจกคนละ +${ptsAwarded} แต้ม)</div>` : ''}
+              <img src="${photo.img}" alt="Group Photo">
+              <div style="font-size:12px; color:#94a3b8; margin-top:6px;">ส่งโดย: ${photo.by} (${new Date(photo.ts).toLocaleTimeString('th-TH')})</div>
+              <div style="display:flex; gap:6px; margin-top:6px;">
+                <button style="background:${photo.approved ? '#10b981' : '#334155'}; color:white; padding:5px 12px; font-size:12px;" onclick="toggleApprovePhoto('${gKey}')">
+                  ${photo.approved ? '✅ อนุมัติ & แจกแต้มแล้ว' : '☑️ กดรับรองรูป (แจกแต้ม)'}
+                </button>
+                <button style="background:#ef4444; color:white; padding:5px 10px; font-size:12px;" onclick="rejectPhoto('${gKey}')">❌ ให้ถ่ายใหม่</button>
+              </div>
+            `;
+          }
+          photoSectionHTML = `
+            <div class="pose-mission">โจทย์ท่าโพส: ${grp.pose}</div>
+            <div class="photo-slot">${innerPhoto}</div>
           `;
         }
 
         return `
-          <div class="group-card" style="border-color: ${grp.color};">
-            <div class="group-header" style="background: ${grp.color};">
-              <span>กลุ่มที่ ${grp.id}</span>
-              <span style="font-size:14px;">(${grp.members.length} คน)</span>
+          <div class="group-card" style="border-color: ${borderCol};">
+            <div class="group-header" style="background: ${headerBg};">
+              <div>${emojiTag}กลุ่มที่ ${grp.id} ${customNameTag}</div>
+              <span style="font-size:14px;">(${membersData.length} คน)</span>
             </div>
-            <div class="pose-mission">โจทย์ท่าโพส: ${grp.pose}</div>
+            <div class="team-total-bar">
+              <span>⭐ คะแนนสะสมรวมของทีม: ${teamCumulativeScore} แต้ม</span>
+              <button style="background:#0284c7; color:white; padding:3px 8px; font-size:11px;" onclick="bonusTeamPoints('${gKey}', 10)">+10 แต้มทุกคน</button>
+            </div>
             <div class="member-list">
-              ${grp.members.map(m => `<span class="member-chip"><b>${m.f1}</b> <small style="color:#94a3b8;">(${m.f2})</small></span>`).join('')}
+              ${membersData.map(m => `
+                <span class="member-chip">
+                  <b>${m.f1}</b> <small style="color:#94a3b8;">(${m.f2})</small>
+                  <span class="score-pill">[${m.individualScore || 0}⭐]</span>
+                </span>
+              `).join('')}
             </div>
-            <div class="photo-slot">${photoHTML}</div>
+            ${photoSectionHTML}
           </div>
         `;
       }).join('');
     }
 
-    window.approvePhoto = (gKey, status) => {
-      update(ref(db, `group_maker/photos/${gKey}`), { approved: status });
+    // Approve Photo & Award Individual Points to every member in that group!
+    window.toggleApprovePhoto = (gKey) => {
+      const photo = groupPhotos[gKey];
+      if (!photo) return;
+
+      const rankPtsList = currentConfig.rankPoints || [100, 80, 60, 40, 20];
+      const grp = groupAssignments[gKey];
+      if (!grp) return;
+
+      if (!photo.approved) {
+        // Calculate which rank this approval will get
+        const currentApprovedCount = Object.values(groupPhotos).filter(ph => ph.approved).length;
+        const ptsToAward = rankPtsList[currentApprovedCount] || 0;
+
+        const updates = {};
+        updates[`group_maker/photos/${gKey}/approved`] = true;
+        updates[`group_maker/photos/${gKey}/awardedPts`] = ptsToAward;
+
+        if (ptsToAward > 0 && grp.memberIds) {
+          grp.memberIds.forEach(pid => {
+            const curScore = (participants[pid] && participants[pid].individualScore) || 0;
+            updates[`group_maker/participants/${pid}/individualScore`] = curScore + ptsToAward;
+          });
+        }
+        update(ref(db), updates);
+      } else {
+        // Undo approval & deduct the awarded points
+        const prevPts = photo.awardedPts || 0;
+        const updates = {};
+        updates[`group_maker/photos/${gKey}/approved`] = false;
+        updates[`group_maker/photos/${gKey}/awardedPts`] = 0;
+
+        if (prevPts > 0 && grp.memberIds) {
+          grp.memberIds.forEach(pid => {
+            const curScore = (participants[pid] && participants[pid].individualScore) || 0;
+            updates[`group_maker/participants/${pid}/individualScore`] = Math.max(0, curScore - prevPts);
+          });
+        }
+        update(ref(db), updates);
+      }
     };
+
+    window.bonusTeamPoints = (gKey, pts) => {
+      const grp = groupAssignments[gKey];
+      if (!grp || !grp.memberIds) return;
+      const updates = {};
+      grp.memberIds.forEach(pid => {
+        const curScore = (participants[pid] && participants[pid].individualScore) || 0;
+        updates[`group_maker/participants/${pid}/individualScore`] = curScore + pts;
+      });
+      update(ref(db), updates);
+    };
+
     window.rejectPhoto = (gKey) => {
+      const photo = groupPhotos[gKey];
+      if (photo && photo.approved && photo.awardedPts > 0) {
+        window.toggleApprovePhoto(gKey); // Deduct points first
+      }
       remove(ref(db, `group_maker/photos/${gKey}`));
     };
 
-    // Export CSV (with UTF-8 BOM for Thai Excel support)
+    // 🖼️ Generate & Download High-Res Memory Collage of All Group Photos!
+    window.downloadCollage = async () => {
+      const entries = Object.entries(groupAssignments).filter(([gKey, _]) => groupPhotos[gKey] && groupPhotos[gKey].img);
+      if (entries.length === 0) {
+        alert("ยังไม่มีกลุ่มไหนส่งรูปถ่ายเข้ามาเลยครับ!");
+        return;
+      }
+
+      const cols = entries.length <= 2 ? entries.length : (entries.length <= 4 ? 2 : 3);
+      const rows = Math.ceil(entries.length / cols);
+
+      const cardW = 540;
+      const cardH = 440;
+      const pad = 24;
+      const headerH = 90;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = cols * cardW + (cols + 1) * pad;
+      canvas.height = headerH + rows * cardH + (rows + 1) * pad;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Title Banner
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('📸 CLASS ACTIVITY MEMORIES', canvas.width / 2, 48);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '18px sans-serif';
+      ctx.fillText(`บันทึกความทรงจำกิจกรรมกลุ่ม • ${new Date().toLocaleDateString('th-TH')}`, canvas.width / 2, 76);
+
+      // Load and draw each group photo card
+      for (let i = 0; i < entries.length; i++) {
+        const [gKey, grp] = entries[i];
+        const photo = groupPhotos[gKey];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+
+        const x = pad + col * (cardW + pad);
+        const y = headerH + pad + row * (cardH + pad);
+
+        // Card container
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(x, y, cardW, cardH, 16);
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = grp.color || '#38bdf8';
+        ctx.stroke();
+
+        // Card Header Strip
+        ctx.fillStyle = grp.color || '#334155';
+        ctx.beginPath();
+        ctx.roundRect(x, y, cardW, 46, [14, 14, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'left';
+        const nickText = photo.groupNickname ? ` — "${photo.groupNickname}"` : '';
+        ctx.fillText(`${grp.emoji} กลุ่มที่ ${grp.id}${nickText}`, x + 16, y + 30);
+
+        // Load Image
+        const img = await new Promise(res => {
+          const image = new Image();
+          image.onload = () => res(image);
+          image.src = photo.img;
+        });
+
+        // Draw Image keeping true aspect ratio inside box
+        const imgBoxW = cardW - 24;
+        const imgBoxH = 310;
+        const scale = Math.min(imgBoxW / img.width, imgBoxH / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        const drawX = x + 12 + (imgBoxW - drawW) / 2;
+        const drawY = y + 56 + (imgBoxH - drawH) / 2;
+
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+        // Members Footer
+        const membersNames = (grp.memberIds || [])
+          .map(pid => participants[pid]?.f1)
+          .filter(Boolean)
+          .join(', ');
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        const clippedNames = membersNames.length > 62 ? membersNames.slice(0, 60) + '...' : membersNames;
+        ctx.fillText(`สมาชิก: ${clippedNames}`, x + cardW / 2, y + cardH - 22);
+      }
+
+      // Download Collage JPG
+      const link = document.createElement('a');
+      link.download = `class-memories-collage-${new Date().toISOString().slice(0,10)}.jpg`;
+      link.href = canvas.toDataURL('image/jpeg', 0.9);
+      link.click();
+    };
+
+    // Export CSV (Includes Individual Cumulative Score + Team Cumulative Score)
     window.exportCSV = () => {
       if (Object.keys(groupAssignments).length === 0) {
         alert("ยังไม่มีข้อมูลการแบ่งกลุ่มครับ");
         return;
       }
+      const rankPtsList = currentConfig.rankPoints || [100, 80, 60, 40, 20];
       const approvedSorted = Object.entries(groupPhotos)
         .filter(([_, ph]) => ph.approved)
         .sort((a, b) => a[1].ts - b[1].ts);
       const rankMap = {};
-      approvedSorted.forEach(([gKey, _], idx) => { if (idx < 3) rankMap[gKey] = idx + 1; });
+      approvedSorted.forEach(([gKey, _], idx) => { if (idx < rankPtsList.length) rankMap[gKey] = idx + 1; });
 
-      let csv = "\uFEFFกลุ่มที่,ชื่อ/ข้อมูลหลัก,แผนก/จังหวัด,ข้อมูลเสริม,อันดับถ่ายรูป,คะแนนกลุ่ม\n";
+      let csv = "\uFEFFกลุ่มที่,ชื่อเล่นกลุ่ม (ถ้ามี),สัญลักษณ์กลุ่ม,ชื่อ/ข้อมูลหลัก,แผนก/จังหวัด,ข้อมูลเสริม,คะแนนสะสมรายบุคคล,คะแนนรวมของกลุ่มปัจจุบัน,อันดับรอบนี้\n";
+
       Object.entries(groupAssignments).forEach(([gKey, grp]) => {
+        const photo = groupPhotos[gKey];
+        const nick = (photo && photo.groupNickname) ? photo.groupNickname : "-";
         const rank = rankMap[gKey] || "-";
-        const pts = rank === 1 ? 100 : (rank === 2 ? 70 : (rank === 3 ? 50 : 0));
-        grp.members.forEach(m => {
-          csv += `"กลุ่มที่ ${grp.id}","${m.f1}","${m.f2}","${m.f3 || '-'}","${rank}","${pts}"\n`;
+
+        const membersData = (grp.memberIds || []).map(pid => participants[pid]).filter(Boolean);
+        const teamTotal = membersData.reduce((sum, m) => sum + (m.individualScore || 0), 0);
+
+        membersData.forEach(m => {
+          csv += `"กลุ่มที่ ${grp.id}","${nick}","${grp.emoji} ${grp.emojiName}","${m.f1}","${m.f2}","${m.f3 || '-'}","${m.individualScore || 0}","${teamTotal}","${rank}"\n`;
         });
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `group-result-${new Date().toISOString().slice(0,10)}.csv`;
+      link.download = `group-scores-${new Date().toISOString().slice(0,10)}.csv`;
       link.click();
     };
 
     window.resetAll = () => {
-      if (confirm("ต้องการล้างรายชื่อ รูปถ่าย และเริ่มรอบใหม่ทั้งหมดใช่ไหม?")) {
+      if (confirm("ต้องการล้างรายชื่อ รูปถ่าย และคะแนนสะสมทั้งหมดเพื่อเริ่มใหม่ใช่ไหม?")) {
         remove(ref(db, 'group_maker'));
         document.getElementById('qr-box').classList.remove('minimized');
         showSetup();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ลงทะเบียน & ถ่ายรูปกลุ่ม</title>
+  <title>ลงทะเบียน & เข้ากลุ่ม</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
     body { background: #0f172a; color: white; min-height: 100dvh; display: flex; justify-content: center; align-items: center; padding: 15px; transition: background 0.3s; }
@@ -27,8 +27,13 @@
     .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; font-size: 14px; padding: 10px; }
 
     #waiting-view, #group-view { display: none; text-align: center; }
-    .group-badge { font-size: 44px; font-weight: bold; margin: 8px 0; }
-    .pose-box { background: rgba(0,0,0,0.35); padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; color: #fde047; margin: 12px 0; }
+    .emoji-hero { font-size: 74px; line-height: 1.1; margin: 6px 0; }
+    .group-badge { font-size: 38px; font-weight: bold; margin: 4px 0; }
+    .my-score-badge {
+      display: inline-block; background: rgba(0,0,0,0.45); border: 1px solid #facc15;
+      color: #facc15; padding: 5px 14px; border-radius: 20px; font-size: 15px; font-weight: bold; margin-bottom: 8px;
+    }
+    .pose-box { background: rgba(0,0,0,0.35); padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; color: #fde047; margin: 10px 0; }
     .landscape-warn {
       background: #ef4444; color: #fff; padding: 8px 12px; border-radius: 10px;
       font-size: 14px; font-weight: bold; margin-bottom: 8px;
@@ -75,29 +80,42 @@
     <h2>ชื่อของคุณลอยอยู่ในพายุแล้ว!</h2>
     <p id="wait-name" style="color:#facc15; font-size:22px; font-weight:bold; margin:10px 0;"></p>
     <p style="color:#94a3b8; font-size:14px; margin-bottom:16px;">มองที่หน้าจอใหญ่ รอวิทยากรกดหมุนพายุแบ่งกลุ่ม...</p>
-    <button class="btn-secondary" onclick="location.reload()">🔄 รีเฟรชหน้าจอ (หากหน้าจอใหญ่แบ่งกลุ่มแล้ว)</button>
+    <button class="btn-secondary" onclick="location.reload()">🔄 รีเฟรชหน้าจอ</button>
   </div>
 
-  <!-- Step 2: Assigned Group & Camera Mission -->
+  <!-- Step 2: Assigned Group & Optional Photo Mission -->
   <div class="card" id="group-view">
     <div style="font-size:15px; opacity:0.9;">คุณได้อยู่...</div>
+    <div class="emoji-hero" id="my-emoji-hero"></div>
     <div class="group-badge" id="my-group-num">กลุ่มที่ ?</div>
-    <div id="my-name-show" style="font-size:16px; font-weight:bold; margin-bottom:8px;"></div>
+    <div id="my-name-show" style="font-size:16px; font-weight:bold; margin-bottom:6px;"></div>
+    <div class="my-score-badge" id="my-score-display">⭐ คะแนนสะสมส่วนตัว: 0 แต้ม</div>
 
-    <div class="pose-box">
-      📸 โจทย์ถ่ายรูปกลุ่ม:<br>
-      <span id="my-pose-text" style="color:white; font-size:18px; display:block; margin-top:4px;">รวมตัวให้ครบแล้วถ่ายรูป!</span>
+    <div id="photo-mission-area">
+      <div class="pose-box">
+        📸 โจทย์ถ่ายรูปกลุ่ม:<br>
+        <span id="my-pose-text" style="color:white; font-size:18px; display:block; margin-top:4px;">รวมตัวให้ครบแล้วถ่ายรูป!</span>
+      </div>
+
+      <div class="field" style="text-align:left; margin-top:10px;">
+        <label style="color:#fde047;">🏷️ ตั้งชื่อเล่นกลุ่ม (ไม่บังคับ - เว้นว่างได้):</label>
+        <input type="text" id="group-nickname-input" maxlength="24" placeholder="เช่น แก๊งสายฮา, ทีมผู้ชนะ...">
+      </div>
+
+      <div class="landscape-warn">📱🔄 บังคับถ่ายรูป "แนวนอน" เท่านั้น!</div>
+      
+      <label for="cam-input" class="btn-cam-label">📷 ถ่ายรูปแนวนอน / เลือกรูปส่ง!</label>
+      <input type="file" id="cam-input" accept="image/*" style="display:none;" onchange="handlePhoto(event)">
+      
+      <div id="upload-status" style="margin-top:12px; font-size:14px; font-weight:bold; color:#fde047;"></div>
+      <img id="preview-img" alt="Preview">
     </div>
 
-    <div class="landscape-warn">📱🔄 บังคับถ่ายรูป "แนวนอน" เท่านั้น!</div>
-    
-    <label for="cam-input" class="btn-cam-label">📷 ถ่ายรูปแนวนอน / เลือกรูปส่ง!</label>
-    <input type="file" id="cam-input" accept="image/*" style="display:none;" onchange="handlePhoto(event)">
-    
-    <div id="upload-status" style="margin-top:12px; font-size:14px; font-weight:bold; color:#fde047;"></div>
-    <img id="preview-img" alt="Preview">
+    <div id="no-photo-area" style="display:none; background:rgba(0,0,0,0.3); padding:16px; border-radius:12px; margin:14px 0;">
+      <div style="font-size:18px; font-weight:bold; color:#fde047;">🤝 ชูหน้าจอมือถือนี้ขึ้นเพื่อตามหาเพื่อนร่วมกลุ่ม!</div>
+    </div>
 
-    <button class="btn-secondary" style="margin-top:18px;" onclick="resetMySession()">↩️ ลงทะเบียนใหม่ (สำหรับรอบถัดไป)</button>
+    <button class="btn-secondary" style="margin-top:18px;" onclick="resetMySession()">↩️ ลงทะเบียนใหม่ (สำหรับคนถัดไป)</button>
   </div>
 
   <script type="module">
@@ -110,12 +128,14 @@
     let allF2Options = [];
     let presetList = [];
     let allGroups = {};
+    let currentConfig = { visualMode: 'BOTH', photoMode: 'ON' };
     let myGroupNum = null;
     let myDisplayName = "";
 
     onValue(ref(db, 'group_maker/config'), snap => {
       const cfg = snap.val();
       if (!cfg) return;
+      currentConfig = cfg;
       document.getElementById('lbl-f1').innerText = cfg.f1Label + ":";
       document.getElementById('lbl-f2').innerText = cfg.f2Label + ":";
       allF2Options = cfg.f2Options || [];
@@ -128,6 +148,8 @@
       } else {
         document.getElementById('wrap-f3').style.display = 'none';
       }
+
+      checkMyAssignment();
     });
 
     onValue(ref(db, 'group_maker/groups'), snap => {
@@ -169,13 +191,15 @@
 
       let assignedNum = me.group;
       let assignedColor = me.groupColor;
+      let assignedEmoji = me.groupEmoji;
       let assignedPose = me.groupPose;
 
       if (!assignedNum && Object.keys(allGroups).length > 0) {
         Object.values(allGroups).forEach(grp => {
-          if (grp.members && grp.members.some(m => m.pid === myId)) {
+          if (grp.memberIds && grp.memberIds.includes(myId)) {
             assignedNum = grp.id;
             assignedColor = grp.color;
+            assignedEmoji = `${grp.emoji} ${grp.emojiName}`;
             assignedPose = grp.pose;
           }
         });
@@ -184,10 +208,21 @@
       if (assignedNum) {
         myGroupNum = assignedNum;
         showView('group-view');
-        document.body.style.background = assignedColor || '#1e293b';
-        document.getElementById('my-group-num').innerText = `กลุ่มที่ ${assignedNum}`;
+
+        const vMode = currentConfig.visualMode || 'BOTH';
+        document.body.style.background = (vMode === 'EMOJI') ? '#1e293b' : (assignedColor || '#1e293b');
+        document.getElementById('my-emoji-hero').style.display = (vMode === 'COLOR') ? 'none' : 'block';
+        document.getElementById('my-emoji-hero').innerText = assignedEmoji ? assignedEmoji.split(' ')[0] : '';
+
+        const emojiLabel = (vMode !== 'COLOR' && assignedEmoji) ? ` (${assignedEmoji})` : '';
+        document.getElementById('my-group-num').innerText = `กลุ่มที่ ${assignedNum}${emojiLabel}`;
         document.getElementById('my-name-show').innerText = `${me.f1} (${me.f2})`;
+        document.getElementById('my-score-display').innerText = `⭐ คะแนนสะสมส่วนตัว: ${me.individualScore || 0} แต้ม`;
         document.getElementById('my-pose-text').innerText = assignedPose || 'รวมตัวให้ครบแล้วถ่ายรูป!';
+
+        const isPhotoOn = currentConfig.photoMode !== 'OFF';
+        document.getElementById('photo-mission-area').style.display = isPhotoOn ? 'block' : 'none';
+        document.getElementById('no-photo-area').style.display = isPhotoOn ? 'none' : 'block';
       } else {
         showView('waiting-view');
         document.getElementById('wait-name').innerText = `${me.f1} (${me.f2})`;
@@ -224,7 +259,7 @@
       const f3 = document.getElementById('sel-f3').value || '';
       if (!f1) { alert("กรุณากรอกชื่อก่อนครับ"); return; }
 
-      set(ref(db, `group_maker/participants/${myId}`), { f1, f2, f3, claimed: true });
+      set(ref(db, `group_maker/participants/${myId}`), { f1, f2, f3, individualScore: 0, claimed: true });
     };
 
     window.resetMySession = () => {
@@ -235,7 +270,6 @@
       showView('reg-view');
     };
 
-    // Enforce Landscape Orientation + Compress & Upload Photo
     window.handlePhoto = (event) => {
       const file = event.target.files[0];
       if (!file || !myGroupNum) return;
@@ -245,17 +279,16 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          // Check if image is Landscape (Width must be greater than Height)
           if (img.width <= img.height) {
             alert("⚠️ รูปนี้เป็นแนวตั้ง! กรุณาเอียงมือถือถ่ายเป็น 'แนวนอน (Landscape)' แล้วส่งใหม่อีกครั้งครับ");
             document.getElementById('upload-status').innerText = "❌ ไม่ผ่าน: กรุณาหมุนมือถือถ่ายรูปแนวนอน!";
-            event.target.value = ""; // Reset input so user can retake immediately
+            event.target.value = "";
             return;
           }
 
           document.getElementById('upload-status').innerText = "⏳ กำลังย่อรูปและส่งขึ้นจอใหญ่...";
           const canvas = document.createElement('canvas');
-          const maxW = 800; // คมชัดขึ้นสำหรับแนวนอนบนจอใหญ่
+          const maxW = 800;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
@@ -266,13 +299,17 @@
           document.getElementById('preview-img').src = compressedBase64;
           document.getElementById('preview-img').style.display = 'block';
 
+          const customNick = document.getElementById('group-nickname-input').value.trim();
+
           set(ref(db, `group_maker/photos/g_${myGroupNum}`), {
             img: compressedBase64,
             by: myDisplayName,
+            groupNickname: customNick,
             ts: Date.now(),
-            approved: false
+            approved: false,
+            awardedPts: 0
           }).then(() => {
-            document.getElementById('upload-status').innerText = "✅ ส่งรูปแนวนอนขึ้นจอใหญ่เรียบร้อย! รอวิทยากรอนุมัติอันดับ";
+            document.getElementById('upload-status').innerText = "✅ ส่งรูปแนวนอนขึ้นจอใหญ่เรียบร้อย! รอวิทยากรอนุมัติ";
           }).catch(err => {
             document.getElementById('upload-status').innerText = "❌ ส่งไม่สำเร็จ: " + err.message;
           });
