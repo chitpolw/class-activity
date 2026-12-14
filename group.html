@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Tornado Group Maker & Speed Photo - Host</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #0f172a; color: white; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    #top-bar {
+      background: #1e293b; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #334155; z-index: 20; gap: 10px; flex-wrap: wrap;
+    }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button {
+      padding: 8px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.2s;
+    }
+    button:hover { transform: scale(1.04); }
+    .btn-setup { background: #3b82f6; color: white; }
+    .btn-spin  { background: #f59e0b; color: #000; font-size: 15px; padding: 8px 18px; }
+    .btn-exp   { background: #10b981; color: white; }
+    .btn-reset { background: #ef4444; color: white; }
+    .btn-home  { background: #475569; color: white; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+
+    #main-view { flex: 1; position: relative; overflow-y: auto; padding: 20px; }
+
+    /* Phase 1: Setup Panel */
+    #setup-panel {
+      max-width: 950px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 16px;
+      border: 1px solid #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    label { font-size: 13px; color: #94a3b8; font-weight: bold; }
+    input[type="text"], input[type="number"], select, textarea {
+      background: #0f172a; border: 1px solid #475569; color: white; padding: 10px; border-radius: 8px; font-size: 14px;
+    }
+    textarea { height: 95px; resize: vertical; }
+    .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-btns button { background: #334155; color: #38bdf8; padding: 5px 10px; font-size: 12px; }
+
+    /* Phase 2: Tornado Canvas */
+    #tornado-stage { display: none; width: 100%; height: 100%; position: relative; }
+    canvas { width: 100%; height: 100%; display: block; }
+    #live-counter {
+      position: absolute; top: 15px; left: 20px; background: rgba(30, 41, 59, 0.9);
+      padding: 12px 20px; border-radius: 12px; border: 2px solid #f59e0b; font-size: 20px; font-weight: bold;
+    }
+
+    /* Phase 3: Grouped Cards & Photo Contest */
+    #groups-stage { display: none; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; padding-bottom: 80px; }
+    .group-card {
+      background: #1e293b; border-radius: 16px; overflow: hidden; border: 3px solid #475569;
+      display: flex; flex-direction: column;
+    }
+    .group-header { padding: 12px 16px; font-size: 20px; font-weight: bold; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .pose-mission { background: rgba(0,0,0,0.35); padding: 8px 14px; font-size: 14px; color: #fde047; font-weight: bold; }
+    .member-list { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .member-chip { background: #0f172a; padding: 4px 10px; border-radius: 20px; font-size: 13px; border: 1px solid #334155; }
+    
+    .photo-slot {
+      margin: 10px 16px 16px; background: #0f172a; border: 2px dashed #475569; border-radius: 12px;
+      min-height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 10px; text-align: center; position: relative;
+    }
+    .photo-slot img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; }
+    .rank-badge {
+      position: absolute; top: 14px; left: 14px; background: #facc15; color: #000;
+      padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    /* QR Overlay */
+    #qr-box {
+      position: fixed; bottom: 15px; right: 15px; background: white; color: #0f172a; padding: 10px;
+      border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.6); z-index: 30; transition: 0.3s;
+    }
+    #qr-box.minimized { transform: scale(0.4); bottom: -40px; right: -40px; opacity: 0.6; }
+    #qr-box img { width: 125px; height: 125px; display: block; margin: 0 auto 4px; }
+  </style>
+</head>
+<body>
+
+  <div id="top-bar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <a href="index.html" class="btn-home">🏠 สารบัญ</a>
+      <span style="font-size: 18px; font-weight: bold;">🌪️ TORNADO GROUP MAKER</span>
+    </div>
+    <div class="controls">
+      <button class="btn-setup" onclick="showSetup()">⚙️ ตั้งค่าโจทย์</button>
+      <button class="btn-spin" onclick="triggerTornadoSpin()">🌪️ หมุนพายุแบ่งกลุ่ม!</button>
+      <button class="btn-exp" onclick="exportCSV()">📥 Export Excel (CSV)</button>
+      <button class="btn-reset" onclick="resetAll()">ล้างข้อมูล</button>
+    </div>
+  </div>
+
+  <div id="main-view">
+    <!-- 1. SETUP PANEL -->
+    <div id="setup-panel">
+      <div>
+        <h3 style="color:#38bdf8; margin-bottom:12px;">1. กำหนดหัวข้อฟอร์มบนมือถือ</h3>
+        <div class="form-group">
+          <label>ชื่อหัวข้อ Field 1 (ช่องพิมพ์ข้อความ):</label>
+          <input type="text" id="f1-label" value="ชื่อเล่น + สาขา">
+        </div>
+        <div class="form-group">
+          <label>ชื่อหัวข้อ Field 2 (Dropdown บังคับเลือก):</label>
+          <input type="text" id="f2-label" value="แผนก / จังหวัด">
+        </div>
+        <div class="form-group">
+          <label>ตัวเลือก Field 2 (วางจาก Excel หรือกดปุ่มโหลดด้านล่าง):</label>
+          <div class="preset-btns">
+            <button type="button" onclick="load77Provinces()">📍 โหลด 77 จังหวัด</button>
+            <button type="button" onclick="load4Regions()">🧭 โหลด 4 ภูมิภาค</button>
+            <button type="button" onclick="loadSampleDepts()">🏢 ตัวอย่างแผนก</button>
+          </div>
+          <textarea id="f2-options" placeholder="วางรายชื่อแผนกหรือจังหวัดทีละบรรทัด หรือคั่นด้วยลูกน้ำ..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Field 3 (ตัวเลือกเสริม - เว้นว่างหากไม่ใช้):</label>
+          <input type="text" id="f3-label" placeholder="เช่น เคยร่วมกิจกรรมแล้วหรือยัง (เว้นว่างเพื่อปิด)">
+          <input type="text" id="f3-options" placeholder="ตัวเลือกคั่นด้วยลูกน้ำ เช่น เคยแล้ว, ยังไม่เคย" style="margin-top:4px;">
+        </div>
+      </div>
+
+      <div>
+        <h3 style="color:#facc15; margin-bottom:12px;">2. กติกาการแบ่งกลุ่ม & รายชื่อล่วงหน้า</h3>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>จำนวนกลุ่มที่ต้องการ:</label>
+            <input type="number" id="num-groups" value="6" min="2" max="20">
+          </div>
+          <div class="form-group">
+            <label>เงื่อนไขการจัดกลุ่ม:</label>
+            <select id="group-rule">
+              <option value="MIX">🔀 คละให้หลากหลาย (ห้ามซ้ำ Field 2)</option>
+              <option value="CLUSTER">🤝 รวมกลุ่มเดียวกัน (Field 2 เดียวกัน)</option>
+              <option value="RANDOM">🎲 สุ่มอิสระ 100%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>นำเข้ารายชื่อล่วงหน้าจาก Excel (Optional - คอลัมน์: ชื่อ | แผนก | หมายเหตุ):</label>
+          <textarea id="preset-roster" placeholder="ก๊อปปี้ 2-3 คอลัมน์จาก Excel มาวางที่นี่ได้เลย (ถ้าไม่มี ให้ผู้เข้าอบรมพิมพ์เองผ่าน QR Code)"></textarea>
+        </div>
+
+        <button class="btn-start" style="width:100%; background:#22c55e; color:#000; padding:14px; font-size:16px;" onclick="saveAndOpenLobby()">
+          ✅ บันทึกการตั้งค่า & เปิดจอพายุรับลงทะเบียน
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. TORNADO WAITING STAGE -->
+    <div id="tornado-stage">
+      <div id="live-counter">👥 ลงทะเบียนแล้ว: <span id="reg-count" style="color:#facc15;">0</span> คน</div>
+      <canvas id="tornado-canvas"></canvas>
+    </div>
+
+    <!-- 3. GROUP RESULTS & PHOTO CONTEST -->
+    <div id="groups-stage"></div>
+  </div>
+
+  <div id="qr-box" onclick="this.classList.toggle('minimized')">
+    <img id="qr-img" src="" alt="QR Code">
+    <p style="font-size:11px; font-weight:bold;">สแกนรายงานตัว / ส่งรูปกลุ่ม</p>
+  </div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { ref, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+    const playUrl = window.location.href.replace('group.html', '').replace(/\/$/, '') + '/group-play.html';
+    document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(playUrl)}`;
+
+    const GROUP_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#6366f1'];
+    const POSE_MISSIONS = [
+      "🫶 ท่าหัวใจดวงใหญ่ร่วมกันทั้งกลุ่ม!",
+      "🦸‍♂️ ท่าซูเปอร์ฮีโร่รวมพลังพิทักษ์โลก!",
+      "😱 ท่าตกใจสุดขีดเหมือนเห็นผี!",
+      "📏 เรียงลำดับความสูงจากเตี้ยไปสูง!",
+      "😎 ท่าถ่ายปกอัลบั้มบอยแบนด์/เกิร์ลกรุ๊ป!",
+      "🦁 ท่าคำรามเหมือนสิงโตเจ้าป่า!"
+    ];
+
+    const PROVINCES_77 = "กรุงเทพมหานคร, กระบี่, กาญจนบุรี, กาฬสินธุ์, กำแพงเพชร, ขอนแก่น, จันทบุรี, ฉะเชิงเทรา, ชลบุรี, ชัยนาท, ชัยภูมิ, ชุมพร, เชียงราย, เชียงใหม่, ตรัง, ตราด, ตาก, นครนายก, นครปฐม, นครพนม, นครราชสีมา, นครศรีธรรมราช, นครสวรรค์, นนทบุรี, นราธิวาส, น่าน, บึงกาฬ, บุรีรัมย์, ปทุมธานี, ประจวบคีรีขันธ์, ปราจีนบุรี, ปัตตานี, พระนครศรีอยุธยา, พะเยา, พังงา, พัทลุง, พิจิตร, พิษณุโลก, เพชรบุรี, เพชรบูรณ์, แพร่, ภูเก็ต, มหาสารคาม, มุกดาหาร, แม่ฮ่องสอน, ยโสธร, ยะลา, ร้อยเอ็ด, ระนอง, ระยอง, ราชบุรี, ลพบุรี, ลำปาง, ลำพูน, เลย, ศรีสะเกษ, สกลนคร, สงขลา, สตูล, สมุทรปราการ, สมุทรสงคราม, สมุทรสาคร, สระแก้ว, สระบุรี, สิงห์บุรี, สุโขทัย, สุพรรณบุรี, สุราษฎร์ธานี, สุรินทร์, หนองคาย, หนองบัวลำภู, อ่างทอง, อำนาจเจริญ, อุดรธานี, อุตรดิตถ์, อุทัยธานี, อุบลราชธานี";
+
+    window.load77Provinces = () => { document.getElementById('f2-options').value = PROVINCES_77; };
+    window.load4Regions   = () => { document.getElementById('f2-options').value = "ภาคเหนือ, ภาคกลาง, ภาคตะวันออกเฉียงเหนือ (อีสาน), ภาคใต้"; };
+    window.loadSampleDepts = () => { document.getElementById('f2-options').value = "การตลาด, บัญชีและการเงิน, ทรัพยากรบุคคล (HR), ไอที, ฝ่ายขาย, ปฏิบัติการ"; };
+    loadSampleDepts();
+
+    let participants = {};
+    let groupAssignments = {};
+    let groupPhotos = {};
+    let isSpinningFast = false;
+
+    // Listen to live participants & photos
+    onValue(ref(db, 'group_maker/participants'), snap => {
+      participants = snap.val() || {};
+      document.getElementById('reg-count').innerText = Object.keys(participants).length;
+    });
+
+    onValue(ref(db, 'group_maker/groups'), snap => {
+      groupAssignments = snap.val() || {};
+      if (Object.keys(groupAssignments).length > 0 && document.getElementById('groups-stage').style.display === 'grid') {
+        renderGroupCards();
+      }
+    });
+
+    onValue(ref(db, 'group_maker/photos'), snap => {
+      groupPhotos = snap.val() || {};
+      if (document.getElementById('groups-stage').style.display === 'grid') {
+        renderGroupCards();
+      }
+    });
+
+    function parseList(raw) {
+      return raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    window.saveAndOpenLobby = () => {
+      const config = {
+        f1Label: document.getElementById('f1-label').value.trim() || "ชื่อเล่น",
+        f2Label: document.getElementById('f2-label').value.trim() || "แผนก",
+        f2Options: parseList(document.getElementById('f2-options').value),
+        f3Label: document.getElementById('f3-label').value.trim(),
+        f3Options: parseList(document.getElementById('f3-options').value),
+        phase: 'REGISTER'
+      };
+
+      // Parse optional Excel roster
+      const rosterLines = document.getElementById('preset-roster').value.split('\n').map(l => l.trim()).filter(Boolean);
+      const rosterUpdates = {};
+      rosterLines.forEach((line, idx) => {
+        const cols = line.split(/\t|,/);
+        if (cols[0]) {
+          rosterUpdates[`preset_${idx}`] = {
+            f1: cols[0].trim(),
+            f2: (cols[1] || 'ทั่วไป').trim(),
+            f3: (cols[2] || '').trim(),
+            claimed: false
+          };
+        }
+      });
+
+      set(ref(db, 'group_maker/config'), config);
+      if (Object.keys(rosterUpdates).length > 0) {
+        update(ref(db, 'group_maker/participants'), rosterUpdates);
+      }
+
+      document.getElementById('setup-panel').style.display = 'none';
+      document.getElementById('groups-stage').style.display = 'none';
+      document.getElementById('tornado-stage').style.display = 'block';
+      resizeTornado();
+    };
+
+    window.showSetup = () => {
+      document.getElementById('setup-panel').style.display = 'grid';
+      document.getElementById('tornado-stage').style.display = 'none';
+      document.getElementById('groups-stage').style.display = 'none';
+    };
+
+    // Tornado Animation Loop
+    const tCanvas = document.getElementById('tornado-canvas');
+    const tCtx = tCanvas.getContext('2d');
+    let tAngle = 0;
+
+    function resizeTornado() {
+      tCanvas.width = tCanvas.parentElement.clientWidth;
+      tCanvas.height = tCanvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeTornado);
+
+    function drawTornado() {
+      if (document.getElementById('tornado-stage').style.display === 'block') {
+        const w = tCanvas.width;
+        const h = tCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        tCtx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+        tCtx.fillRect(0, 0, w, h);
+
+        tAngle += isSpinningFast ? 0.18 : 0.025;
+        const list = Object.values(participants);
+
+        list.forEach((p, idx) => {
+          const ratio = (idx + 1) / (list.length + 1);
+          const radius = isSpinningFast ? (40 + ratio * 160) : (80 + ratio * Math.min(w, h) * 0.36);
+          const ang = tAngle + idx * 1.1;
+          const x = cx + Math.cos(ang) * radius * 1.3;
+          const y = cy + Math.sin(ang) * radius * 0.75;
+
+          tCtx.fillStyle = GROUP_COLORS[idx % GROUP_COLORS.length];
+          tCtx.beginPath();
+          tCtx.roundRect(x - 65, y - 16, 130, 32, 16);
+          tCtx.fill();
+
+          tCtx.fillStyle = '#fff';
+          tCtx.font = 'bold 14px sans-serif';
+          tCtx.textAlign = 'center';
+          tCtx.textBaseline = 'middle';
+          tCtx.fillText(p.f1, x, y);
+        });
+      }
+      requestAnimationFrame(drawTornado);
+    }
+    drawTornado();
+
+    // Smart Grouping Algorithm
+    window.triggerTornadoSpin = () => {
+      const entries = Object.entries(participants);
+      if (entries.length < 2) {
+        alert("ต้องมีผู้เข้าร่วมอย่างน้อย 2 คนก่อนครับ!");
+        return;
+      }
+
+      document.getElementById('setup-panel').style.display = 'none';
+      document.getElementById('groups-stage').style.display = 'none';
+      document.getElementById('tornado-stage').style.display = 'block';
+      resizeTornado();
+
+      isSpinningFast = true;
+
+      setTimeout(() => {
+        isSpinningFast = false;
+        const numGroups = Math.min(entries.length, parseInt(document.getElementById('num-groups').value) || 4);
+        const rule = document.getElementById('group-rule').value;
+
+        // Shuffle initially
+        let shuffled = entries.sort(() => Math.random() - 0.5);
+
+        // Sort by Field 2 + Field 3 before dealing
+        if (rule === 'MIX') {
+          // Dealing sorted items round-robin separates identical departments across different groups!
+          shuffled.sort((a, b) => (a[1].f2 + a[1].f3).localeCompare(b[1].f2 + b[1].f3));
+        } else if (rule === 'CLUSTER') {
+          // Chunking sorted items keeps identical departments together!
+          shuffled.sort((a, b) => (a[1].f2 + a[1].f3).localeCompare(b[1].f2 + b[1].f3));
+        }
+
+        const groupsObj = {};
+        for (let g = 1; g <= numGroups; g++) {
+          groupsObj[`g_${g}`] = {
+            id: g,
+            color: GROUP_COLORS[(g - 1) % GROUP_COLORS.length],
+            pose: POSE_MISSIONS[(g - 1) % POSE_MISSIONS.length],
+            members: []
+          };
+        }
+
+        const participantUpdates = {};
+        shuffled.forEach(([pid, pData], idx) => {
+          let gNum;
+          if (rule === 'CLUSTER') {
+            const perGroup = Math.ceil(shuffled.length / numGroups);
+            gNum = Math.min(numGroups, Math.floor(idx / perGroup) + 1);
+          } else {
+            gNum = (idx % numGroups) + 1;
+          }
+
+          groupsObj[`g_${gNum}`].members.push({ pid, ...pData });
+          participantUpdates[`${pid}/group`] = gNum;
+          participantUpdates[`${pid}/groupColor`] = groupsObj[`g_${gNum}`].color;
+          participantUpdates[`${pid}/groupPose`] = groupsObj[`g_${gNum}`].pose;
+        });
+
+        set(ref(db, 'group_maker/groups'), groupsObj);
+        update(ref(db, 'group_maker/participants'), participantUpdates);
+        update(ref(db, 'group_maker/config'), { phase: 'GROUPED', groupedAt: Date.now() });
+
+        document.getElementById('tornado-stage').style.display = 'none';
+        document.getElementById('groups-stage').style.display = 'grid';
+        document.getElementById('qr-box').classList.add('minimized');
+        renderGroupCards();
+      }, 2800);
+    };
+
+    function renderGroupCards() {
+      const stage = document.getElementById('groups-stage');
+      // Determine top 3 approved photos sorted by timestamp
+      const approvedSorted = Object.entries(groupPhotos)
+        .filter(([_, ph]) => ph.approved)
+        .sort((a, b) => a[1].ts - b[1].ts);
+
+      const rankMap = {};
+      approvedSorted.forEach(([gKey, _], idx) => {
+        if (idx < 3) rankMap[gKey] = idx + 1;
+      });
+
+      stage.innerHTML = Object.entries(groupAssignments).map(([gKey, grp]) => {
+        const photo = groupPhotos[gKey];
+        const rank = rankMap[gKey];
+        const points = rank === 1 ? 100 : (rank === 2 ? 70 : (rank === 3 ? 50 : 0));
+
+        let photoHTML = `<div style="color:#64748b; font-size:14px;">📸 รอตัวแทนกลุ่มส่งรูปถ่าย...</div>`;
+        if (photo && photo.img) {
+          photoHTML = `
+            ${rank ? `<div class="rank-badge">🏆 อันดับ ${rank} (+${points} แต้ม)</div>` : ''}
+            <img src="${photo.img}" alt="Group Photo">
+            <div style="font-size:12px; color:#94a3b8; margin-top:6px;">ส่งโดย: ${photo.by} (${new Date(photo.ts).toLocaleTimeString('th-TH')})</div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <button style="background:${photo.approved ? '#10b981' : '#334155'}; color:white; padding:4px 10px; font-size:12px;" onclick="approvePhoto('${gKey}', true)">
+                ${photo.approved ? '✅ อนุมัติแล้ว' : '☑️ กดรับรองรูป'}
+              </button>
+              <button style="background:#ef4444; color:white; padding:4px 10px; font-size:12px;" onclick="rejectPhoto('${gKey}')">❌ ให้ถ่ายใหม่</button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="group-card" style="border-color: ${grp.color};">
+            <div class="group-header" style="background: ${grp.color};">
+              <span>กลุ่มที่ ${grp.id}</span>
+              <span style="font-size:14px;">(${grp.members.length} คน)</span>
+            </div>
+            <div class="pose-mission">โจทย์ท่าโพส: ${grp.pose}</div>
+            <div class="member-list">
+              ${grp.members.map(m => `<span class="member-chip"><b>${m.f1}</b> <small style="color:#94a3b8;">(${m.f2})</small></span>`).join('')}
+            </div>
+            <div class="photo-slot">${photoHTML}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.approvePhoto = (gKey, status) => {
+      update(ref(db, `group_maker/photos/${gKey}`), { approved: status });
+    };
+    window.rejectPhoto = (gKey) => {
+      remove(ref(db, `group_maker/photos/${gKey}`));
+    };
+
+    // Export CSV (with UTF-8 BOM for Thai Excel support)
+    window.exportCSV = () => {
+      if (Object.keys(groupAssignments).length === 0) {
+        alert("ยังไม่มีข้อมูลการแบ่งกลุ่มครับ");
+        return;
+      }
+      const approvedSorted = Object.entries(groupPhotos)
+        .filter(([_, ph]) => ph.approved)
+        .sort((a, b) => a[1].ts - b[1].ts);
+      const rankMap = {};
+      approvedSorted.forEach(([gKey, _], idx) => { if (idx < 3) rankMap[gKey] = idx + 1; });
+
+      let csv = "\uFEFFกลุ่มที่,ชื่อ/ข้อมูลหลัก,แผนก/จังหวัด,ข้อมูลเสริม,อันดับถ่ายรูป,คะแนนกลุ่ม\n";
+      Object.entries(groupAssignments).forEach(([gKey, grp]) => {
+        const rank = rankMap[gKey] || "-";
+        const pts = rank === 1 ? 100 : (rank === 2 ? 70 : (rank === 3 ? 50 : 0));
+        grp.members.forEach(m => {
+          csv += `"กลุ่มที่ ${grp.id}","${m.f1}","${m.f2}","${m.f3 || '-'}","${rank}","${pts}"\n`;
+        });
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `group-result-${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+    };
+
+    window.resetAll = () => {
+      if (confirm("ต้องการล้างรายชื่อ รูปถ่าย และเริ่มรอบใหม่ทั้งหมดใช่ไหม?")) {
+        remove(ref(db, 'group_maker'));
+        document.getElementById('qr-box').classList.remove('minimized');
+        showSetup();
+      }
+    };
+  </script>
+</body>
+</html>

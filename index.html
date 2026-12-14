@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Activity Hub - สารบัญกิจกรรมอบรม</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 30px 20px; }
+    
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+      padding-bottom: 20px; border-bottom: 2px solid #1e293b; margin-bottom: 30px;
+    }
+    h1 { font-size: 32px; color: #facc15; }
+    .subtitle { color: #94a3b8; font-size: 15px; margin-top: 4px; }
+
+    .btn-edit {
+      background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 10px 16px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .btn-edit:hover { background: #475569; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card {
+      background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between; transition: 0.25s;
+      text-decoration: none; color: inherit; position: relative;
+    }
+    .card:hover { transform: translateY(-5px); border-color: #facc15; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .card-icon { font-size: 48px; margin-bottom: 12px; }
+    .card-tag {
+      position: absolute; top: 18px; right: 18px; background: rgba(250, 204, 21, 0.15);
+      color: #facc15; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;
+    }
+    .card h2 { font-size: 22px; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 14px; color: #cbd5e1; line-height: 1.5; margin-bottom: 20px; }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center; padding-top: 12px;
+      border-top: 1px solid #334155; font-size: 13px; color: #38bdf8; font-weight: bold;
+    }
+
+    /* Quick Editor Modal */
+    #editor-modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50;
+      justify-content: center; align-items: center; padding: 20px;
+    }
+    .modal-box { background: #1e293b; padding: 25px; border-radius: 16px; width: 100%; max-width: 600px; }
+    textarea {
+      width: 100%; height: 220px; background: #0f172a; color: #e2e8f0; border: 1px solid #475569;
+      border-radius: 8px; padding: 12px; font-family: monospace; font-size: 13px; margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>🎯 Class Activity Hub</h1>
+        <div class="subtitle">ศูนย์รวมกิจกรรม Interactive สำหรับห้องอบรม (เปิดบนจอโปรเจกเตอร์)</div>
+      </div>
+      <button class="btn-edit" onclick="openEditor()">⚙️ แก้ไข / เพิ่มรายการในสารบัญ</button>
+    </header>
+
+    <div class="grid" id="activity-grid"></div>
+  </div>
+
+  <!-- Editor Modal -->
+  <div id="editor-modal">
+    <div class="modal-box">
+      <h3>⚙️ ปรับแต่งรายการกิจกรรม (บันทึกในเครื่องนี้)</h3>
+      <p style="font-size: 13px; color: #94a3b8; margin-top: 5px;">แก้ไขชื่อ คำอธิบาย หรือเพิ่มลิงก์ไฟล์เกมใหม่ในรูปแบบ JSON ด้านล่าง:</p>
+      <textarea id="json-input"></textarea>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn-edit" onclick="resetDefault()">คืนค่าเริ่มต้น</button>
+        <button class="btn-edit" onclick="closeEditor()">ยกเลิก</button>
+        <button class="btn-edit" style="background:#22c55e; color:#000;" onclick="saveEditor()">บันทึกสารบัญ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_ACTIVITIES = [
+      {
+        icon: "🌪️",
+        tag: "แบ่งกลุ่ม & ถ่ายรูป",
+        title: "Tornado Group Maker",
+        desc: "แบ่งกลุ่มผู้เข้าอบรมด้วยพายุหมุนชื่อ คละ/รวมตามแผนกหรือ 77 จังหวัด พร้อมแข่งถ่ายรูปกลุ่มจับเวลา 3 อันดับแรก และ Export Excel",
+        file: "group.html",
+        duration: "5 - 10 นาที"
+      },
+      {
+        icon: "🏀",
+        tag: "เอียงซ้าย-ขวา",
+        title: "Tilt Basket Battle",
+        desc: "เกมแข่งกันรับลูกบาส เก็บดาวซิกแซก และหลบระเบิด ด้วยการถือมือถือแนวนอนเอียงซ้าย-ขวาพร้อมกันทั้งทีม",
+        file: "tilt.html",
+        duration: "1 - 2 นาที"
+      },
+      {
+        icon: "⚔️",
+        tag: "เข็มทิศ & เขย่า",
+        title: "Monster Compass Battle",
+        desc: "บิดตัวเล็งเป้าหมาย 180 องศา เขย่าแนวตั้งเพื่อโจมตีมอนสเตอร์ และเขย่าแนวนอนเพื่อฮีลเลือดให้ทีม",
+        file: "monster.html",
+        duration: "3 นาที"
+      },
+      {
+        icon: "🐉",
+        tag: "ทำท่า & หยุดนิ่ง",
+        title: "Sleeping Dragon Treasure",
+        desc: "ขโมยเพชร 4 สีตามท่าบังคับตอนมังกรหลับ และหยุดตัวแข็งทื่อทันทีที่มังกรลืมตา ใครขยับโดนประกาศชื่อ!",
+        file: "dragon.html",
+        duration: "2 นาที"
+      }
+    ];
+
+    let activities = JSON.parse(localStorage.getItem('class_hub_items')) || DEFAULT_ACTIVITIES;
+
+    function renderGrid() {
+      const grid = document.getElementById('activity-grid');
+      grid.innerHTML = activities.map(item => `
+        <a class="card" href="${item.file}">
+          <div>
+            <span class="card-tag">${item.tag}</span>
+            <div class="card-icon">${item.icon}</div>
+            <h2>${item.title}</h2>
+            <p>${item.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span>⏱️ ${item.duration}</span>
+            <span>เปิดกิจกรรม ➡️</span>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    window.openEditor = () => {
+      document.getElementById('json-input').value = JSON.stringify(activities, null, 2);
+      document.getElementById('editor-modal').style.display = 'flex';
+    };
+    window.closeEditor = () => { document.getElementById('editor-modal').style.display = 'none'; };
+    window.saveEditor = () => {
+      try {
+        activities = JSON.parse(document.getElementById('json-input').value);
+        localStorage.setItem('class_hub_items', JSON.stringify(activities));
+        renderGrid();
+        closeEditor();
+      } catch (e) {
+        alert("รูปแบบข้อมูลไม่ถูกต้อง กรุณาตรวจสอบเครื่องหมายคำพูดหรือลูกน้ำครับ");
+      }
+    };
+    window.resetDefault = () => {
+      activities = DEFAULT_ACTIVITIES;
+      localStorage.removeItem('class_hub_items');
+      document.getElementById('json-input').value = JSON.stringify(activities, null, 2);
+      renderGrid();
+    };
+
+    renderGrid();
+  </script>
+</body>
+</html>
