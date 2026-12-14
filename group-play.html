@@ -22,14 +22,18 @@
       cursor: pointer; margin-top: 10px; transition: 0.2s; text-align: center; text-decoration: none;
     }
     .btn-submit { background: #22c55e; color: #000; }
-    .btn-cam-label { background: #facc15; color: #000; font-size: 19px; box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4); }
+    .btn-cam-label { background: #facc15; color: #000; font-size: 18px; box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4); }
     .btn-cam-label:active { transform: scale(0.97); }
     .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; font-size: 14px; padding: 10px; }
 
     #waiting-view, #group-view { display: none; text-align: center; }
     .group-badge { font-size: 44px; font-weight: bold; margin: 8px 0; }
     .pose-box { background: rgba(0,0,0,0.35); padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; color: #fde047; margin: 12px 0; }
-    #preview-img { width: 100%; border-radius: 10px; margin-top: 12px; display: none; border: 2px solid #fff; }
+    .landscape-warn {
+      background: #ef4444; color: #fff; padding: 8px 12px; border-radius: 10px;
+      font-size: 14px; font-weight: bold; margin-bottom: 8px;
+    }
+    #preview-img { width: 100%; height: auto; border-radius: 10px; margin-top: 12px; display: none; border: 2px solid #fff; }
   </style>
 </head>
 <body>
@@ -85,10 +89,9 @@
       <span id="my-pose-text" style="color:white; font-size:18px; display:block; margin-top:4px;">รวมตัวให้ครบแล้วถ่ายรูป!</span>
     </div>
 
-    <p style="font-size:13px; margin-bottom:8px;">รีบรวมสมาชิกให้ครบแล้วกดปุ่มด้านล่างเพื่อถ่ายรูปส่ง!</p>
+    <div class="landscape-warn">📱🔄 บังคับถ่ายรูป "แนวนอน" เท่านั้น!</div>
     
-    <!-- Native Label Trigger (Works 100% on iOS Safari, Chrome, and LINE) -->
-    <label for="cam-input" class="btn-cam-label">📷 ถ่ายรูป / เลือกรูปกลุ่มส่งทันที!</label>
+    <label for="cam-input" class="btn-cam-label">📷 ถ่ายรูปแนวนอน / เลือกรูปส่ง!</label>
     <input type="file" id="cam-input" accept="image/*" style="display:none;" onchange="handlePhoto(event)">
     
     <div id="upload-status" style="margin-top:12px; font-size:14px; font-weight:bold; color:#fde047;"></div>
@@ -110,7 +113,6 @@
     let myGroupNum = null;
     let myDisplayName = "";
 
-    // Load Host Config
     onValue(ref(db, 'group_maker/config'), snap => {
       const cfg = snap.val();
       if (!cfg) return;
@@ -128,18 +130,15 @@
       }
     });
 
-    // Listen to groups directly as backup
     onValue(ref(db, 'group_maker/groups'), snap => {
       allGroups = snap.val() || {};
       checkMyAssignment();
     });
 
-    // Listen to participants
     let latestParticipants = {};
     onValue(ref(db, 'group_maker/participants'), snap => {
       latestParticipants = snap.val() || {};
       
-      // If host clicked "ล้างข้อมูล", reset local state automatically!
       if (Object.keys(latestParticipants).length === 0 && (myGroupNum || document.getElementById('waiting-view').style.display === 'block')) {
         myGroupNum = null;
         showView('reg-view');
@@ -168,7 +167,6 @@
 
       myDisplayName = me.f1;
 
-      // Find group either from participant record OR by scanning allGroups
       let assignedNum = me.group;
       let assignedColor = me.groupColor;
       let assignedPose = me.groupPose;
@@ -237,25 +235,34 @@
       showView('reg-view');
     };
 
-    // Compress & Upload Photo
+    // Enforce Landscape Orientation + Compress & Upload Photo
     window.handlePhoto = (event) => {
       const file = event.target.files[0];
       if (!file || !myGroupNum) return;
 
-      document.getElementById('upload-status').innerText = "⏳ กำลังย่อรูปและส่งขึ้นจอใหญ่...";
+      document.getElementById('upload-status').innerText = "⏳ กำลังตรวจสอบสัดส่วนรูป...";
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
+          // Check if image is Landscape (Width must be greater than Height)
+          if (img.width <= img.height) {
+            alert("⚠️ รูปนี้เป็นแนวตั้ง! กรุณาเอียงมือถือถ่ายเป็น 'แนวนอน (Landscape)' แล้วส่งใหม่อีกครั้งครับ");
+            document.getElementById('upload-status').innerText = "❌ ไม่ผ่าน: กรุณาหมุนมือถือถ่ายรูปแนวนอน!";
+            event.target.value = ""; // Reset input so user can retake immediately
+            return;
+          }
+
+          document.getElementById('upload-status').innerText = "⏳ กำลังย่อรูปและส่งขึ้นจอใหญ่...";
           const canvas = document.createElement('canvas');
-          const maxW = 640;
+          const maxW = 800; // คมชัดขึ้นสำหรับแนวนอนบนจอใหญ่
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.72);
           document.getElementById('preview-img').src = compressedBase64;
           document.getElementById('preview-img').style.display = 'block';
 
@@ -265,7 +272,7 @@
             ts: Date.now(),
             approved: false
           }).then(() => {
-            document.getElementById('upload-status').innerText = "✅ ส่งรูปขึ้นจอใหญ่เรียบร้อย! รอวิทยากรอนุมัติอันดับ";
+            document.getElementById('upload-status').innerText = "✅ ส่งรูปแนวนอนขึ้นจอใหญ่เรียบร้อย! รอวิทยากรอนุมัติอันดับ";
           }).catch(err => {
             document.getElementById('upload-status').innerText = "❌ ส่งไม่สำเร็จ: " + err.message;
           });
